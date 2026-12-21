@@ -1,1 +1,1 @@
-# AuraCO-Jewelry-Sttore
+# AuraCO-Jewelry-Store
