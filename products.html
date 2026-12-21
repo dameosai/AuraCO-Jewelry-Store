@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>High Jewelry Catalog | Aura & Co. Fine Jewelers</title>
+    <meta name="description" content="Explore our catalog of fine jewelry. Filter, sort, and select from our exquisite collections of diamond rings, necklaces, watches, and custom bridal creations.">
+    
+    
+    <link rel="stylesheet" href="css/style.css">
+    
+    
+    <script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+    
+    <style>
+        /* Background image and height for the catalog hero */
+        .hero.hero--catalog {
+            background-image: url('https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=1600&auto=format&fit=crop&q=80');
+            height: 60vh;
+            background-size: cover;
+            background-position: center;
+        }
+    </style>
+</head>
+<body class="inner-page">
+
+    
+    <header class="header">
+        <div class="container">
+            <button class="action-btn mobile-menu-toggle" aria-label="Toggle Menu">
+                <iconify-icon icon="lucide:menu"></iconify-icon>
+            </button>
+
+            <a href="index.html" class="logo-link">
+                <h1 class="logo-title">AURA & CO.</h1>
+                <span class="logo-subtitle">FINE JEWELERS</span>
+            </a>
+
+            <nav class="nav-menu-wrapper">
+                <ul class="nav-menu">
+                    <li><a href="index.html" class="nav-link">Home</a></li>
+                    <li><a href="about.html" class="nav-link">About</a></li>
+                    <li><a href="products.html" class="nav-link active">Products</a></li>
+                    <li><a href="collections.html" class="nav-link">Collections</a></li>
+                    
+                    <li><a href="contact.html" class="nav-link">Contact</a></li>
+                </ul>
+            </nav>
+
+            <div class="header-actions">
+                <button class="action-btn theme-toggle" aria-label="Toggle Light/Dark Theme">
+                    <iconify-icon icon="lucide:moon"></iconify-icon>
+                </button>
+                
+                <div class="header-search-container">
+                    <form action="products.html" method="GET" class="header-search-form">
+                        <input type="text" name="search" placeholder="Search jewelry..." class="header-search-input" aria-label="Search Input">
+                        <button type="button" class="search-submit-btn active" aria-label="Search Catalog">
+                            <iconify-icon icon="lucide:search"></iconify-icon>
+                        </button>
+                    </form>
+                </div>
+                
+                <a href="products.html?wishlist=true" class="action-btn header-wishlist-btn" aria-label="Wishlist">
+                    <iconify-icon icon="lucide:heart"></iconify-icon>
+                    <span class="wishlist-badge">0</span>
+                </a>
+
+                
+                <a href="cart.html" class="action-btn" aria-label="Shopping Cart">
+                    <iconify-icon icon="lucide:shopping-bag"></iconify-icon>
+                    <span class="cart-badge">0</span>
+                </a>
+
+                
+                <a href="auth/login.html" class="action-btn" id="account-nav-btn" aria-label="Client Account">
+                    <iconify-icon icon="lucide:user"></iconify-icon>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    
+    <section class="hero hero-products">
+        <div class="hero-content">
+            <span class="hero-subtitle">Boutique Catalog</span>
+            <h2 class="hero-title">The High Jewelry Collection</h2>
+            <p class="hero-desc">Immerse yourself in our catalog of diamonds, platinum, and gold handcrafted to perfection.</p>
+        </div>
+    </section>
+
+    
+    <section class="section-padding">
+        <div class="container">
+            
+            <div class="catalog-controls" data-aos="fade-up">
+                
+                <div class="catalog-search-wrapper">
+                    <iconify-icon icon="lucide:search" class="catalog-search-icon"></iconify-icon>
+                    <input type="text" id="catalog-search" class="catalog-search-input" placeholder="Search diamonds, gold, metals...">
+                </div>
+
+                
+                <div class="catalog-sort-wrapper">
+                    <select id="catalog-sort" aria-label="Sort products by">
+                        <option value="featured">Featured Masterpieces</option>
+                        <option value="price-asc">Price: Low to High</option>
+                        <option value="price-desc">Price: High to Low</option>
+                        <option value="rating">Patron Rating</option>
+                        <option value="popularity">Bestsellers First</option>
+                    </select>
+                </div>
+
+                
+                <div class="filter-chips">
+                    <button class="filter-chip active" data-category="All">All Jewels</button>
+                    <button class="filter-chip" data-category="Rings">Rings</button>
+                    <button class="filter-chip" data-category="Necklaces">Necklaces</button>
+                    <button class="filter-chip" data-category="Earrings">Earrings</button>
+                    <button class="filter-chip" data-category="Bracelets">Bracelets</button>
+                    <button class="filter-chip" data-category="Watches">Watches</button>
+                    <button class="filter-chip" data-category="Bridal Jewelry">Bridal</button>
+                    <button class="filter-chip" data-category="Gold Jewelry">Gold Fine</button>
+                    <button class="filter-chip" data-category="Diamond Jewelry">Diamond High</button>
+                </div>
+
+                
+                <div class="catalog-count-info" id="catalog-count">
+                    Loading exquisite jewels...
+                </div>
+            </div>
+
+            
+            <div class="products-grid" id="products-grid">
+                
+            </div>
+        </div>
+    </section>
+
+    
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-top">
+                <div class="footer-widget footer-about">
+                    <h3 class="footer-widget-title">AURA & CO.</h3>
+                    <p>Creating luxury bespoke jewelry and timeless investments since 1926. Every diamond is GIA certified, conflict-free, and hand-selected.</p>
+                    <div class="social-links">
+                        <a href="#" class="social-link" aria-label="Instagram"><iconify-icon icon="lucide:instagram"></iconify-icon></a>
+                        <a href="#" class="social-link" aria-label="Facebook"><iconify-icon icon="lucide:facebook"></iconify-icon></a>
+                        <a href="#" class="social-link" aria-label="Pinterest"><iconify-icon icon="lucide:pinterest"></iconify-icon></a>
+                        <a href="#" class="social-link" aria-label="Twitter"><iconify-icon icon="lucide:twitter"></iconify-icon></a>
+                    </div>
+                </div>
+
+                <div class="footer-widget">
+                    <h3 class="footer-widget-title">Bespoke Services</h3>
+                    <ul class="footer-links">
+                        <li><a href="about.html">Brand Heritage</a></li>
+                        <li><a href="products.html">High Jewelry Catalog</a></li>
+                        <li><a href="collections.html">Curated Lookbooks</a></li>
+                        <li><a href="contact.html">Bespoke Commissions</a></li>
+                        <li><a href="contact.html#locations">Boutique Locations</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-widget">
+                    <h3 class="footer-widget-title">Client Care</h3>
+                    <ul class="footer-links">
+                        <li><a href="private-viewing-faqs.html">Private Viewing FAQs</a></li>
+                        <li><a href="complimentary-shipping.html">Complimentary Shipping</a></li>
+                        <li><a href="returns-valuations.html">Returns & Valuations</a></li>
+                        <li><a href="lifetime-warranty.html">Lifetime Warranty</a></li>
+                        <li><a href="bespoke-cleansing.html">Bespoke Cleansing</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-widget footer-newsletter">
+                    <h3 class="footer-widget-title">Newsletter</h3>
+                    <p>Subscribe to receive notifications about private collections, lookbook launches, and boutique openings.</p>
+                    <form class="newsletter-form" onsubmit="event.preventDefault(); alert('Subscribed to Aura newsletter list.'); this.reset();">
+                        <input type="email" placeholder="Your Email Address" class="newsletter-input" required>
+                        <button type="submit" class="newsletter-btn">Subscribe</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2026 Aura & Co. Fine Jewelers. All Rights Reserved. GIA Conflict-Free Certification Guarantee.</p>
+                <div class="payment-methods">
+                    <iconify-icon icon="logos:visa"></iconify-icon>
+                    <iconify-icon icon="logos:mastercard"></iconify-icon>
+                    <iconify-icon icon="logos:amex"></iconify-icon>
+                    <iconify-icon icon="logos:apple-pay"></iconify-icon>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    
+    <script src="js/script.js"></script>
+    
+    <div class="mobile-bottom-bar">
+        <a href="index.html" class="mobile-bottom-item">
+            <iconify-icon icon="lucide:home"></iconify-icon>
+            <span>Home</span>
+        </a>
+        <a href="products.html" class="mobile-bottom-item">
+            <iconify-icon icon="lucide:search"></iconify-icon>
+            <span>Search</span>
+        </a>
+        <a href="products.html?wishlist=true" class="mobile-bottom-item mobile-wishlist-btn">
+            <div class="icon-wrapper">
+                <iconify-icon icon="lucide:heart"></iconify-icon>
+                <span class="wishlist-badge">0</span>
+            </div>
+            <span>Favorites</span>
+        </a>
+        <a href="cart.html" class="mobile-bottom-item mobile-cart-btn">
+            <div class="icon-wrapper">
+                <iconify-icon icon="lucide:shopping-bag"></iconify-icon>
+                <span class="cart-badge">0</span>
+            </div>
+            <span>Cart</span>
+        </a>
+    </div>
+
+</body>
+</html>

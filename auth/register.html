@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account - Aura & Co. Fine Jewelers</title>
+    
+    <link rel="stylesheet" href="../css/style.css">
+    
+    <script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+    <style>
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: var(--color-bg-primary);
+            padding: 40px 20px;
+        }
+
+        .auth-card {
+            width: 450px;
+            max-width: 100%;
+            background-color: var(--color-bg-secondary);
+            border: 1px solid var(--color-border);
+            border-radius: var(--border-radius);
+            padding: 40px;
+            box-shadow: 0 10px 30px var(--color-shadow);
+        }
+
+        .auth-logo {
+            font-family: var(--font-heading);
+            font-size: 2.2rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 300;
+        }
+
+        .auth-logo span {
+            color: var(--color-gold);
+        }
+
+        .auth-title {
+            font-family: var(--font-heading);
+            font-size: 1.8rem;
+            text-align: center;
+            margin-bottom: 10px;
+            letter-spacing: 0.05em;
+        }
+
+        .auth-subtitle {
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--color-text-secondary);
+            margin-bottom: 30px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--color-text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .auth-checkbox-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            font-size: 0.8rem;
+            margin-bottom: 25px;
+        }
+
+        .auth-checkbox-label input {
+            accent-color: var(--color-gold);
+            margin-top: 3px;
+        }
+
+        .auth-checkbox-label a {
+            color: var(--color-gold);
+            font-weight: 500;
+        }
+
+        .auth-checkbox-label a:hover {
+            color: var(--color-gold-dark);
+        }
+
+        .auth-redirect {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--color-text-secondary);
+            border-top: 1px solid var(--color-border);
+            padding-top: 20px;
+        }
+
+        .auth-redirect a {
+            color: var(--color-gold);
+            font-weight: 600;
+        }
+
+        .auth-redirect a:hover {
+            color: var(--color-gold-dark);
+        }
+    </style>
+</head>
+<body class="inner-page">
+
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-logo">
+                <a href="../index.html">AURA<span>&CO.</span></a>
+            </div>
+            
+            <h2 class="auth-title">Create Account</h2>
+            <p class="auth-subtitle">Join our inner circle to view lookbooks and acquire fine catalog items.</p>
+
+            <form id="register-form">
+                <div class="form-group">
+                    <label class="form-label" for="reg-name">Full Name</label>
+                    <input type="text" id="reg-name" placeholder="Enter your full name" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="reg-email">Email Address</label>
+                    <input type="email" id="reg-email" placeholder="yourname@domain.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="reg-password">Password</label>
+                    <input type="password" id="reg-password" placeholder="Create a secure password" required minlength="6">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="reg-confirm">Confirm Password</label>
+                    <input type="password" id="reg-confirm" placeholder="Re-enter your password" required>
+                </div>
+                
+                <label class="auth-checkbox-label">
+                    <input type="checkbox" required>
+                    <span>I agree to the <a href="#">Terms & Conditions</a> and <a href="#">Privacy Policy</a>.</span>
+                </label>
+                
+                <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+            </form>
+
+            <div class="auth-redirect">
+                Already have an account? <a href="login.html">Sign In</a>
+            </div>
+        </div>
+    </div>
+
+    
+    <div id="toast-container"></div>
+
+    
+    <script src="../js/script.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        document.getElementById("register-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const name = document.getElementById("reg-name").value;
+            const email = document.getElementById("reg-email").value;
+            const pass = document.getElementById("reg-password").value;
+            const confirm = document.getElementById("reg-confirm").value;
+
+            if (pass !== confirm) {
+                alert("Passwords do not match!");
+                return;
+            }
+
+            const res = handleRegister(name, email, pass, "customer");
+            if (res.success) {
+                cartInstance.showToast(res.message);
+                setTimeout(() => {
+                    window.location.href = "login.html";
+                }, 1500);
+            } else {
+                alert(res.message);
+            }
+        });
+    </script>
+</body>
+</html>

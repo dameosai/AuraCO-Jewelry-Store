@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In - Aura & Co. Fine Jewelers</title>
+    
+    <link rel="stylesheet" href="../css/style.css">
+    
+    <script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+    <style>
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: var(--color-bg-primary);
+            padding: 40px 20px;
+        }
+
+        .auth-card {
+            width: 450px;
+            max-width: 100%;
+            background-color: var(--color-bg-secondary);
+            border: 1px solid var(--color-border);
+            border-radius: var(--border-radius);
+            padding: 40px;
+            box-shadow: 0 10px 30px var(--color-shadow);
+        }
+
+        .auth-logo {
+            font-family: var(--font-heading);
+            font-size: 2.2rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 300;
+        }
+
+        .auth-logo span {
+            color: var(--color-gold);
+        }
+
+        .auth-title {
+            font-family: var(--font-heading);
+            font-size: 1.8rem;
+            text-align: center;
+            margin-bottom: 10px;
+            letter-spacing: 0.05em;
+        }
+
+        .auth-subtitle {
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--color-text-secondary);
+            margin-bottom: 30px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--color-text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .auth-links {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            font-size: 0.8rem;
+        }
+
+        .auth-checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+        }
+
+        .auth-checkbox-label input {
+            accent-color: var(--color-gold);
+        }
+
+        .forgot-link {
+            color: var(--color-gold);
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .forgot-link:hover {
+            color: var(--color-gold-dark);
+        }
+
+        .auth-redirect {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--color-text-secondary);
+            border-top: 1px solid var(--color-border);
+            padding-top: 20px;
+        }
+
+        .auth-redirect a {
+            color: var(--color-gold);
+            font-weight: 600;
+        }
+
+        .auth-redirect a:hover {
+            color: var(--color-gold-dark);
+        }
+    </style>
+</head>
+<body class="inner-page">
+
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-logo">
+                <a href="../index.html">AURA<span>&CO.</span></a>
+            </div>
+            
+            <h2 class="auth-title">Welcome Back</h2>
+            <p class="auth-subtitle">Enter your credentials to access your private client vault.</p>
+
+            <form id="login-form">
+                <div class="form-group">
+                    <label class="form-label" for="login-email">Email Address</label>
+                    <input type="email" id="login-email" placeholder="yourname@domain.com" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label class="form-label" for="login-password">Password</label>
+                    <input type="password" id="login-password" placeholder="••••••••" required>
+                </div>
+                
+                <div class="auth-links">
+                    <label class="auth-checkbox-label">
+                        <input type="checkbox"> Remember me
+                    </label>
+                    <a href="forgot-password.html" class="forgot-link">Forgot Password?</a>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+            </form>
+
+            <div class="auth-redirect">
+                New to Aura & Co.? <a href="register.html">Create an Account</a>
+            </div>
+        </div>
+    </div>
+
+    
+    <div id="toast-container"></div>
+
+    
+    <script src="../js/script.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        document.getElementById("login-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const email = document.getElementById("login-email").value;
+            const pass = document.getElementById("login-password").value;
+
+            const res = handleLogin(email, pass);
+            if (res.success) {
+                cartInstance.showToast("Logged in successfully!");
+                setTimeout(() => {
+                    if (res.user.role === "admin") {
+                        window.location.href = "../admin/dashboard.html";
+                    } else {
+                        window.location.href = "../index.html";
+                    }
+                }, 1000);
+            } else {
+                alert(res.message); // Fallback alert if toast isn't loaded
+            }
+        });
+    </script>
+</body>
+</html>

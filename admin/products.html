@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Catalog - Aura & Co. Fine Jewelers</title>
+    
+    <link rel="stylesheet" href="../css/style.css">
+    
+    <script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+</head>
+<body class="inner-page">
+
+    <div class="admin-layout">
+        
+        
+        <aside class="admin-sidebar">
+            <div class="admin-logo">
+                AURA<span>&CO.</span> ADMIN
+            </div>
+            <nav style="flex-grow: 1;">
+                <ul class="admin-nav">
+                    <li><a href="dashboard.html" class="admin-nav-link"><iconify-icon icon="lucide:layout-dashboard"></iconify-icon> Dashboard</a></li>
+                    <li><a href="products.html" class="admin-nav-link active"><iconify-icon icon="lucide:gem"></iconify-icon> Products</a></li>
+                    <li><a href="orders.html" class="admin-nav-link"><iconify-icon icon="lucide:shopping-bag"></iconify-icon> Orders</a></li>
+                    <li><a href="users.html" class="admin-nav-link"><iconify-icon icon="lucide:users"></iconify-icon> Clients</a></li>
+                    <li><a href="messages.html" class="admin-nav-link"><iconify-icon icon="lucide:mail"></iconify-icon> Bookings</a></li>
+                </ul>
+            </nav>
+            <div style="border-top: 1px solid var(--color-border); padding-top: 20px;">
+                <a href="../index.html" class="admin-nav-link" style="margin-bottom: 10px;"><iconify-icon icon="lucide:arrow-left"></iconify-icon> View Storefront</a>
+                <button onclick="handleAdminLogout()" class="admin-nav-link" style="width: 100%; border: none; background: transparent; text-align: left; cursor: pointer; color: var(--color-error);"><iconify-icon icon="lucide:log-out"></iconify-icon> Log Out</button>
+            </div>
+        </aside>
+
+        
+        <main class="admin-content">
+            
+            <header class="admin-header">
+                <div class="admin-user-badge">
+                    <div style="text-align: right;">
+                        <div id="admin-user-name" style="font-size: 0.9rem; font-weight: 600;">Administrator</div>
+                        <span style="font-size: 0.75rem; color: var(--color-text-muted);">Bespoke Liaison</span>
+                    </div>
+                    <img src="https://images.unsplash.com/photo-1628157582853-a796fa650a6a?w=100&auto=format&fit=crop&q=80" class="admin-user-avatar" alt="Admin profile">
+                </div>
+            </header>
+
+            <div class="admin-body-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; gap: 15px; flex-wrap: wrap;">
+                <div>
+                    <h1 style="font-family: var(--font-heading); font-size: 1.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-text-primary);">Catalog Management</h1>
+                    <p style="font-size: 0.85rem; color: var(--color-text-secondary);">Add, edit, or remove luxury jewelry pieces from the active catalog.</p>
+                </div>
+                <button class="btn btn-primary" onclick="openAddProductModal()">
+                    <iconify-icon icon="lucide:plus"></iconify-icon> Add New Piece
+                </button>
+            </div>
+
+            
+            <div style="margin-bottom: 25px; display: flex; gap: 15px; max-width: 400px; border: 1px solid var(--color-border); padding: 8px 12px; border-radius: var(--border-radius); background-color: var(--color-bg-secondary);">
+                <iconify-icon icon="lucide:search" style="font-size: 1.2rem; color: var(--color-text-muted); align-self: center;"></iconify-icon>
+                <input type="text" id="search-admin-products" placeholder="Search catalog..." style="width: 100%;">
+            </div>
+
+            
+            <section class="admin-table-card">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>Product Name</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                            <th>Rating</th>
+                            <th>Signature Tag</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-products-table">
+                        
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+
+    
+    <div id="product-modal" class="modal product-modal-container">
+        <div class="drawer-header">
+            <h3 class="drawer-title" id="modal-product-title">Add Jewelry Piece</h3>
+            <button class="btn-icon" onclick="closeProductModal()"><iconify-icon icon="lucide:x"></iconify-icon></button>
+        </div>
+        <div class="modal-body">
+            <form id="product-form" onsubmit="event.preventDefault(); saveProductSubmit();">
+                <div class="form-group">
+                    <label class="form-label" for="prod-name">Name</label>
+                    <input type="text" id="prod-name" placeholder="e.g., Majestic Diamond Tennis Bracelet" required>
+                </div>
+                
+                <div class="grid-2-form">
+                    <div class="form-group">
+                        <label class="form-label" for="prod-category">Category</label>
+                        <select id="prod-category" required style="border: 1px solid var(--color-border); padding: 14px; border-radius: var(--border-radius); background-color: var(--color-bg-primary); color: var(--color-text-primary); width:100%;">
+                            <option value="Rings">Rings</option>
+                            <option value="Necklaces">Necklaces</option>
+                            <option value="Earrings">Earrings</option>
+                            <option value="Bracelets">Bracelets</option>
+                            <option value="Watches">Watches</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="prod-price">Price (PKR)</label>
+                        <input type="number" id="prod-price" placeholder="e.g., 2000000" required min="1">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="prod-image">Image URL</label>
+                    <input type="url" id="prod-image" placeholder="https://images.unsplash.com/... or assets/images/..." required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="prod-desc">Description</label>
+                    <textarea id="prod-desc" placeholder="Enter detailed brand copy description..." required style="height: 100px;"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="prod-materials">Materials (Comma-separated)</label>
+                    <input type="text" id="prod-materials" placeholder="e.g., Platinum, 4.0ct Round Brilliant Diamonds" required>
+                </div>
+
+                <div class="grid-2-form">
+                    <div class="form-group">
+                        <label class="form-label" for="prod-stock">Stock Level / Product Limit</label>
+                        <input type="number" id="prod-stock" placeholder="e.g., 10" required min="0">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="prod-tag">Signature Tag</label>
+                        <input type="text" id="prod-tag" placeholder="e.g., Best Seller, New, Masterpiece">
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 25px;">
+                    <label class="form-label">Precious Design Attributes</label>
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px;">
+                        <label class="auth-checkbox-label" style="margin-bottom: 0;">
+                            <input type="checkbox" id="prod-featured"> <span>Featured on Home Page</span>
+                        </label>
+                        <label class="auth-checkbox-label" style="margin-bottom: 0;">
+                            <input type="checkbox" id="prod-diamond"> <span>Diamond Jewelry</span>
+                        </label>
+                        <label class="auth-checkbox-label" style="margin-bottom: 0;">
+                            <input type="checkbox" id="prod-gold"> <span>Gold Jewelry</span>
+                        </label>
+                        <label class="auth-checkbox-label" style="margin-bottom: 0;">
+                            <input type="checkbox" id="prod-bridal"> <span>Bridal / Suite Collection</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 15px; justify-content: flex-end;">
+                    <button type="button" class="btn btn-secondary" onclick="closeProductModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    
+    <div id="modal-overlay" class="modal-overlay"></div>
+    <div class="toast-container"></div>
+
+    
+    <script src="../auth/auth.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html>
