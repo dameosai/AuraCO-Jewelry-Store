@@ -269,6 +269,8 @@ function loadProducts() {
 }
 
 function initGlobalState() {
+    localStorage.removeItem("aura_users");
+    localStorage.removeItem("aura_currentUser");
     
     if (!localStorage.getItem("aura_products")) {
         localStorage.setItem("aura_products", JSON.stringify(PRODUCTS_SEED));
@@ -284,22 +286,10 @@ function initGlobalState() {
             localStorage.setItem("aura_products", JSON.stringify(currentProducts));
         }
     }
-    
-    
-    if (!localStorage.getItem("aura_users")) {
-        const defaultUsers = [
-            { id: "usr-admin", name: "Kamran Ahmed", email: "admin@aurafine.com", password: "admin123", role: "admin", date: new Date().toISOString() },
-            { id: "usr-customer", name: "Ayesha Khan", email: "customer@aurafine.com", password: "customer123", role: "customer", date: new Date().toISOString() }
-        ];
-        localStorage.setItem("aura_users", JSON.stringify(defaultUsers));
-    }
-
-    
     if (!localStorage.getItem("aura_orders")) {
         const mockOrders = [
             {
                 id: "ORD-9842",
-                userId: "usr-customer",
                 customerName: "Ayesha Khan",
                 items: [
                     { productId: "p1", name: "Aura Solitaire Diamond Ring", quantity: 1, price: 890000, image: "https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=600&auto=format&fit=crop&q=80" }
@@ -311,7 +301,6 @@ function initGlobalState() {
             },
             {
                 id: "ORD-1205",
-                userId: "usr-customer",
                 customerName: "Ayesha Khan",
                 items: [
                     { productId: "p2", name: "Lumiere Rose Gold Band", quantity: 1, price: 400000, image: "https://images.unsplash.com/photo-1603561591411-07134e71a2a9?w=600&auto=format&fit=crop&q=80" }
@@ -934,7 +923,7 @@ function filterAndSortProducts() {
     if (activeFilters.wishlist) {
         if (heroTitle) heroTitle.textContent = "Your Favorites";
         if (heroSubtitle) heroSubtitle.textContent = "Saved Masterpieces";
-        if (heroDesc) heroDesc.textContent = "Your curated selection of personal favorites, ready for private showroom viewings and secure checkout.";
+        if (heroDesc) heroDesc.textContent = "Your curated selection of personal favorites, ready for private showroom viewings.";
     } else {
         if (heroTitle && heroTitle.textContent === "Your Favorites") {
             heroTitle.textContent = "The High Jewelry Collection";
@@ -1353,7 +1342,7 @@ function renderCartPage() {
                     </div>
 
                     <button class="btn btn-primary btn-gold btn-full checkout-btn" id="proceed-checkout">
-                        Proceed to Secure Checkout
+                        Continue to Checkout
                     </button>
                     
                     <div class="security-badges">
@@ -1454,21 +1443,6 @@ function attachCartPageEvents() {
     const checkoutBtn = document.getElementById("proceed-checkout");
     if (checkoutBtn) {
         checkoutBtn.addEventListener("click", () => {
-            const currentUser = getCurrentUser();
-            if (!currentUser) {
-                cartInstance.showToast("You must be signed in to proceed with secure checkout. Redirecting...", "error");
-                setTimeout(() => {
-                    const currentPath = window.location.pathname;
-                    if (currentPath.includes("/admin/")) {
-                        window.location.href = "../auth/login.html";
-                    } else {
-                        window.location.href = "auth/login.html";
-                    }
-                }, 1500);
-                return;
-            }
-
-            
             const dbProducts = JSON.parse(localStorage.getItem("aura_products")) || [];
             let stockValid = true;
             for (const cartItem of cartInstance.items) {
@@ -1483,12 +1457,11 @@ function attachCartPageEvents() {
             }
             if (!stockValid) return;
 
-            openCheckoutAddressModal((address) => {
+            openCheckoutAddressModal((address, customerName) => {
                 const totals = cartInstance.getTotals();
                 const newOrder = {
                     id: "ORD-" + Math.floor(1000 + Math.random() * 9000),
-                    userId: currentUser.id,
-                    customerName: currentUser.name,
+                    customerName,
                     items: cartInstance.items.map(item => ({
                         productId: item.id,
                         name: item.name,
@@ -1581,14 +1554,17 @@ function openCheckoutAddressModal(onConfirm) {
             <button class="modal-close-btn" style="color: var(--color-text-primary); font-size: 1.5rem; background: transparent; border: none; cursor: pointer; float: right;">&times;</button>
             <h3 style="font-family: var(--font-heading); font-size: 1.4rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-text-primary); margin-bottom: 15px; border-bottom: 1px solid var(--color-border); padding-bottom: 10px;">Secure Valuables Transit</h3>
             <p style="font-size: 0.85rem; color: var(--color-text-secondary); margin-bottom: 20px; line-height: 1.5;">
-                Please enter your private delivery address in Pakistan to secure shipment of your high jewelry acquisition:
+                Frontend preview only. No payment or real order will be processed. Enter a sample delivery address to preview checkout:
             </p>
+            <div class="form-group" style="margin-bottom: 15px;">
+                <input id="checkout-name-input" type="text" style="width: 100%; padding: 12px; border-radius: var(--border-radius); border: 1px solid var(--color-border); background-color: var(--color-bg-primary); color: var(--color-text-primary); font-family: inherit; font-size: 0.85rem;" placeholder="Name for delivery (optional)">
+            </div>
             <div class="form-group" style="margin-bottom: 25px;">
                 <textarea id="checkout-address-input" style="width: 100%; height: 80px; padding: 12px; border-radius: var(--border-radius); border: 1px solid var(--color-border); background-color: var(--color-bg-primary); color: var(--color-text-primary); font-family: inherit; font-size: 0.85rem; resize: none;" placeholder="e.g., House 12, Street 3, Clifton Block 5, Karachi, Pakistan">Clifton Block 5, Karachi</textarea>
             </div>
             <div style="display: flex; gap: 15px; justify-content: flex-end;">
                 <button class="btn btn-secondary btn-small" id="checkout-cancel-btn">Cancel</button>
-                <button class="btn btn-primary btn-gold btn-small" id="checkout-confirm-btn">Confirm Purchase</button>
+                <button class="btn btn-primary btn-gold btn-small" id="checkout-confirm-btn">Place Demo Order</button>
             </div>
         </div>
     `;
@@ -1600,6 +1576,7 @@ function openCheckoutAddressModal(onConfirm) {
     const cancelBtn = modal.querySelector("#checkout-cancel-btn");
     const confirmBtn = modal.querySelector("#checkout-confirm-btn");
     const addressInput = modal.querySelector("#checkout-address-input");
+    const nameInput = modal.querySelector("#checkout-name-input");
 
     const closeModal = () => {
         modal.classList.remove("active");
@@ -1614,12 +1591,13 @@ function openCheckoutAddressModal(onConfirm) {
 
     confirmBtn.addEventListener("click", () => {
         const address = addressInput.value.trim();
+        const customerName = nameInput.value.trim() || "Guest Customer";
         if (!address) {
             cartInstance.showToast("A delivery address is required to place your jewelry order.", "error");
             return;
         }
         closeModal();
-        onConfirm(address);
+        onConfirm(address, customerName);
     });
 }
 
@@ -1637,9 +1615,9 @@ function openCheckoutSuccessModal(orderId) {
             <div style="width: 60px; height: 60px; border-radius: 50%; background-color: rgba(197, 168, 128, 0.1); border: 2px solid var(--color-gold); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px auto;">
                 <iconify-icon icon="lucide:check" style="font-size: 2rem; color: var(--color-gold);"></iconify-icon>
             </div>
-            <h3 style="font-family: var(--font-heading); font-size: 1.5rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-text-primary); margin-bottom: 12px;">Acquisition Registered</h3>
+            <h3 style="font-family: var(--font-heading); font-size: 1.5rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-text-primary); margin-bottom: 12px;">Demo Order Placed</h3>
             <p style="font-size: 0.85rem; color: var(--color-text-secondary); margin-bottom: 25px; line-height: 1.6;">
-                Thank you for acquiring fine jewelry from Aura & Co.! Your order <strong style="color: var(--color-gold);">${orderId}</strong> has been logged. Our private courier will contact you shortly to arrange secure transit.
+                Order <strong style="color: var(--color-gold);">${orderId}</strong> was saved in this browser for preview purposes only. No payment or shipment was submitted.
             </p>
             <button class="btn btn-primary btn-gold btn-full" id="checkout-success-done-btn">Return to Boutique</button>
         </div>
@@ -2219,97 +2197,6 @@ function updateBridalSetSummary() {
 
 
 
-function getCurrentUser() {
-    return JSON.parse(localStorage.getItem("aura_currentUser")) || null;
-}
-
-function updateNavbarUserUI() {
-    const accountAction = document.getElementById("account-nav-btn") || document.querySelector(".account-dropdown-wrapper");
-    if (!accountAction) return;
-
-    const currentUser = getCurrentUser();
-    let btnContent = "";
-    
-    
-    const currentPath = window.location.pathname;
-    let prefix = "";
-    if (currentPath.includes("/admin/") || currentPath.includes("/auth/")) {
-        prefix = "../";
-    }
-
-    let dropdownHtml = "";
-    if (currentUser) {
-        
-        const initials = currentUser.name.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
-        btnContent = `<div class="account-avatar-img" style="width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background-color: var(--color-gold); color: #111111; font-weight: 600; font-size: 0.75rem; border: 1.5px solid var(--color-gold);">${initials}</div>`;
-        
-        dropdownHtml = `
-            <div style="padding: 10px; font-size: 0.8rem; border-bottom: 1px solid var(--color-border); margin-bottom: 6px; line-height: 1.4;">
-                <strong style="color: var(--color-text-primary);">${currentUser.name}</strong><br>
-                <span style="color: var(--color-text-muted); font-size: 0.7rem;">${currentUser.email}</span>
-            </div>
-            ${currentUser.role === 'admin' ? `<a href="${prefix}admin/dashboard.html" class="admin-nav-link" style="font-size: 0.8rem; padding: 8px 10px; display: flex; align-items: center; gap: 8px; border-radius: 4px; color: var(--color-text-primary);"><iconify-icon icon="lucide:settings" style="font-size: 1rem;"></iconify-icon> Admin Panel</a>` : ''}
-            <button onclick="handleLogout()" style="width: 100%; border: none; background: transparent; color: var(--color-error); font-size: 0.8rem; text-align: left; padding: 8px 10px; cursor: pointer; border-radius: 4px; display: flex; align-items: center; gap: 8px; font-family: inherit;">
-                <iconify-icon icon="lucide:log-out" style="font-size: 1rem;"></iconify-icon> Log Out
-            </button>
-        `;
-    } else {
-        
-        btnContent = `<iconify-icon icon="lucide:user" style="font-size: 1.35rem;"></iconify-icon>`;
-        
-        dropdownHtml = `
-            <div style="padding: 10px; font-size: 0.8rem; border-bottom: 1px solid var(--color-border); margin-bottom: 6px; line-height: 1.4;">
-                <strong style="color: var(--color-text-primary); font-family: var(--font-heading); font-size: 0.9rem; letter-spacing: 0.05em; text-transform: uppercase;">Welcome Guest</strong><br>
-                <span style="color: var(--color-text-muted); font-size: 0.7rem;">Access private vault</span>
-            </div>
-            <a href="${prefix}auth/login.html" class="admin-nav-link" style="font-size: 0.8rem; padding: 8px 10px; display: flex; align-items: center; gap: 8px; border-radius: 4px; color: var(--color-text-primary);">
-                <iconify-icon icon="lucide:log-in" style="font-size: 1rem;"></iconify-icon> Sign In / Register
-            </a>
-        `;
-    }
-
-    const newWrapper = document.createElement("div");
-    newWrapper.className = "account-dropdown-wrapper";
-    newWrapper.style.position = "relative";
-    newWrapper.style.display = "inline-block";
-    newWrapper.innerHTML = `
-        <button class="account-avatar-btn action-btn" id="account-dropdown-btn" style="background: transparent; border: none; cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center;">
-            ${btnContent}
-        </button>
-        <div class="glass-card" id="account-dropdown-menu" style="display: none; position: absolute; right: 0; top: 44px; width: 220px; z-index: 105; padding: 8px; text-align: left;">
-            ${dropdownHtml}
-        </div>
-    `;
-
-    accountAction.replaceWith(newWrapper);
-
-    const btn = newWrapper.querySelector("#account-dropdown-btn");
-    const menu = newWrapper.querySelector("#account-dropdown-menu");
-
-    if (btn && menu) {
-        btn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            menu.style.display = menu.style.display === "none" ? "block" : "none";
-        });
-
-        document.addEventListener("click", () => {
-            menu.style.display = "none";
-        });
-        
-        menu.addEventListener("click", (e) => {
-            e.stopPropagation();
-        });
-    }
-}
-
-function handleLogout() {
-    localStorage.removeItem("aura_currentUser");
-    cartInstance.showToast("Logged out successfully.");
-    setTimeout(() => {
-        window.location.reload();
-    }, 1000);
-}
-
 function initWishlistUI() {
     wishlistInstance.updateBadge();
     
@@ -2378,18 +2265,12 @@ function updateMobileBottomBarActiveStates() {
 }
 
 
-window.handleLogout = handleLogout;
-
-
-
-
 document.addEventListener("DOMContentLoaded", () => {
     
     initTheme();
     initHeader();
     initHeaderSearch();
     initWishlistUI();
-    updateNavbarUserUI();
     initAosObserver();
 
     

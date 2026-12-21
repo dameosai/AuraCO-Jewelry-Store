@@ -3,23 +3,10 @@
 
 
 
-if (typeof protectRoute === "function") {
-    protectRoute("admin");
-} else {
-    
-    const user = JSON.parse(localStorage.getItem("aura_currentUser"));
-    if (!user || user.role !== "admin") {
-        window.location.href = "../auth/login.html";
-    }
-}
-
-
 function getProducts() { return JSON.parse(localStorage.getItem("aura_products")) || []; }
 function setProducts(prods) { localStorage.setItem("aura_products", JSON.stringify(prods)); }
 function getOrders() { return JSON.parse(localStorage.getItem("aura_orders")) || []; }
 function setOrders(orders) { localStorage.setItem("aura_orders", JSON.stringify(orders)); }
-function getUsers() { return JSON.parse(localStorage.getItem("aura_users")) || []; }
-function setUsers(users) { localStorage.setItem("aura_users", JSON.stringify(users)); }
 function getMessages() { return JSON.parse(localStorage.getItem("aura_messages")) || []; }
 function setMessages(msgs) { localStorage.setItem("aura_messages", JSON.stringify(msgs)); }
 
@@ -69,12 +56,10 @@ function setupAdminDashboard() {
 
     const products = getProducts();
     const orders = getOrders();
-    const users = getUsers();
     const messages = getMessages();
 
     
     const totalProducts = products.length;
-    const totalUsers = users.length;
     const totalOrders = orders.length;
     const totalMessages = messages.length;
     
@@ -85,13 +70,11 @@ function setupAdminDashboard() {
 
     
     const totalProductsEl = document.getElementById("metric-products");
-    const totalUsersEl = document.getElementById("metric-users");
     const totalOrdersEl = document.getElementById("metric-orders");
     const totalMessagesEl = document.getElementById("metric-messages");
     const revenueEl = document.getElementById("metric-revenue");
 
     if (totalProductsEl) totalProductsEl.textContent = totalProducts;
-    if (totalUsersEl) totalUsersEl.textContent = totalUsers;
     if (totalOrdersEl) totalOrdersEl.textContent = totalOrders;
     if (totalMessagesEl) totalMessagesEl.textContent = totalMessages;
     if (revenueEl) revenueEl.textContent = `Rs. ${parseInt(revenue).toLocaleString()}`;
@@ -478,61 +461,6 @@ function closeOrderDetailsModal() {
 }
 
 
-function setupAdminUsers() {
-    const usersBody = document.getElementById("admin-users-table");
-    if (!usersBody) return;
-
-    renderUsersList();
-}
-
-function renderUsersList() {
-    const usersBody = document.getElementById("admin-users-table");
-    if (!usersBody) return;
-
-    const users = getUsers();
-    usersBody.innerHTML = "";
-
-    users.forEach(user => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-            <td><strong>${user.name}</strong></td>
-            <td>${user.email}</td>
-            <td>
-                <select onchange="updateUserRole('${user.id}', this.value)" style="border: 1px solid var(--color-border); padding: 6px; font-size: 0.85rem; border-radius: var(--border-radius); background-color: var(--color-bg-primary); color: var(--color-text-primary);">
-                    <option value="customer" ${user.role === 'customer' ? 'selected' : ''}>Customer</option>
-                    <option value="admin" ${user.role === 'admin' ? 'selected' : ''}>Admin</option>
-                </select>
-            </td>
-            <td>${new Date(user.date).toLocaleDateString()}</td>
-            <td>
-                <button class="btn btn-danger btn-small" onclick="deleteUser('${user.id}')" ${user.email === 'admin@aurafine.com' ? 'disabled style="opacity: 0.4; cursor: not-allowed;"' : ''}>Delete</button>
-            </td>
-        `;
-        usersBody.appendChild(tr);
-    });
-}
-
-function updateUserRole(userId, newRole) {
-    const users = getUsers();
-    const idx = users.findIndex(u => u.id === userId);
-    if (idx > -1) {
-        users[idx].role = newRole;
-        setUsers(users);
-        showAdminToast(`User role set to ${newRole}`, "success");
-    }
-}
-
-function deleteUser(userId) {
-    showDeleteConfirmModal("Are you sure you want to delete this customer account? This cannot be undone.", () => {
-        let users = getUsers();
-        users = users.filter(u => u.id !== userId);
-        setUsers(users);
-        showAdminToast("Customer account deleted.", "success");
-        renderUsersList();
-    });
-}
-
-
 function setupAdminMessages() {
     const msgsBody = document.getElementById("admin-messages-table");
     if (!msgsBody) return;
@@ -620,15 +548,6 @@ function deleteMessage(msgId) {
         showAdminToast("Message log deleted.", "success");
         renderMessagesList();
     });
-}
-
-
-function handleAdminLogout() {
-    localStorage.removeItem("aura_currentUser");
-    showAdminToast("Logged out successfully.", "success");
-    setTimeout(() => {
-        window.location.href = "../auth/login.html";
-    }, 1000);
 }
 
 
@@ -741,61 +660,10 @@ document.addEventListener("DOMContentLoaded", () => {
     setupAdminDashboard();
     setupAdminProducts();
     setupAdminOrders();
-    setupAdminUsers();
     setupAdminMessages();
-
-    
-    updateAdminUserBadge();
 
     initAdminMobileResponsive();
 });
-
-
-function updateAdminUserBadge() {
-    const badgeContainer = document.querySelector(".admin-user-badge");
-    if (!badgeContainer) return;
-
-    const user = JSON.parse(localStorage.getItem("aura_currentUser"));
-    if (!user) return;
-
-    const badgeName = document.getElementById("admin-user-name");
-    if (badgeName) {
-        badgeName.textContent = user.name;
-    }
-
-    
-    const existingAvatar = badgeContainer.querySelector(".admin-user-avatar, .account-avatar-img");
-    if (existingAvatar) {
-        existingAvatar.remove();
-    }
-
-    if (user.image) {
-        const img = document.createElement("img");
-        img.src = user.image;
-        img.className = "admin-user-avatar";
-        img.alt = "Admin profile";
-        badgeContainer.appendChild(img);
-    } else {
-        
-        const initials = user.name.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
-        const avatarDiv = document.createElement("div");
-        avatarDiv.className = "account-avatar-img admin-user-avatar";
-        avatarDiv.style.width = "38px";
-        avatarDiv.style.height = "38px";
-        avatarDiv.style.borderRadius = "50%";
-        avatarDiv.style.display = "flex";
-        avatarDiv.style.alignItems = "center";
-        avatarDiv.style.justifyContent = "center";
-        avatarDiv.style.backgroundColor = "var(--color-gold)";
-        avatarDiv.style.color = "#111111";
-        avatarDiv.style.fontWeight = "600";
-        avatarDiv.style.fontSize = "0.85rem";
-        avatarDiv.style.border = "1.5px solid var(--color-gold)";
-        avatarDiv.textContent = initials;
-        badgeContainer.appendChild(avatarDiv);
-    }
-}
-
 
 window.openAddProductModal = openAddProductModal;
 window.closeProductModal = closeProductModal;
@@ -805,10 +673,7 @@ window.openEditProductModal = openEditProductModal;
 window.updateOrderStatus = updateOrderStatus;
 window.viewOrderDetails = viewOrderDetails;
 window.closeOrderDetailsModal = closeOrderDetailsModal;
-window.updateUserRole = updateUserRole;
-window.deleteUser = deleteUser;
 window.viewMessageModal = viewMessageModal;
 window.closeMessageModal = closeMessageModal;
 window.deleteMessage = deleteMessage;
-window.handleAdminLogout = handleAdminLogout;
 window.closeDeleteConfirmModal = closeDeleteConfirmModal;

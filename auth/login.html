@@ -125,7 +125,7 @@
             </div>
             
             <h2 class="auth-title">Welcome Back</h2>
-            <p class="auth-subtitle">Enter your credentials to access your private client vault.</p>
+            <p class="auth-subtitle">Sign-in screen preview. Authentication is not enabled in this frontend template.</p>
 
             <form id="login-form">
                 <div class="form-group">
@@ -150,6 +150,7 @@
             <div class="auth-redirect">
                 New to Aura & Co.? <a href="register.html">Create an Account</a>
             </div>
+            <p id="auth-demo-message" role="status" aria-live="polite" hidden style="margin-top: 16px; color: var(--color-gold); font-size: 0.85rem;"></p>
         </div>
     </div>
 
@@ -157,28 +158,6 @@
     <div id="toast-container"></div>
 
     
-    <script src="../js/script.js"></script>
     <script src="auth.js"></script>
-    <script>
-        document.getElementById("login-form").addEventListener("submit", (e) => {
-            e.preventDefault();
-            const email = document.getElementById("login-email").value;
-            const pass = document.getElementById("login-password").value;
-
-            const res = handleLogin(email, pass);
-            if (res.success) {
-                cartInstance.showToast("Logged in successfully!");
-                setTimeout(() => {
-                    if (res.user.role === "admin") {
-                        window.location.href = "../admin/dashboard.html";
-                    } else {
-                        window.location.href = "../index.html";
-                    }
-                }, 1000);
-            } else {
-                alert(res.message); // Fallback alert if toast isn't loaded
-            }
-        });
-    </script>
 </body>
 </html>
